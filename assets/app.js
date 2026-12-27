@@ -19,6 +19,35 @@
     return picks;
   }
 
+  /* one question at a time */
+  var show = function () {};
+  if (typeof tool.querySelectorAll === "function" && tool.querySelector('button[type="submit"]')) {
+    var sets = Array.prototype.slice.call(tool.querySelectorAll("fieldset")), cur = 0;
+    var submitBtn = tool.querySelector('button[type="submit"]');
+    var prog = el("div", "", "prog"), ptxt = el("p", "", "prog-txt"), pbar = el("div", "", "prog-bar"), pfill = el("i");
+    pbar.appendChild(pfill); prog.appendChild(ptxt); prog.appendChild(pbar); tool.insertBefore(prog, tool.firstChild);
+    var row = el("div", "", "nav-row"), back = el("button", "Back", "btn plain"), next = el("button", "Next", "btn gold");
+    back.type = "button"; next.type = "button"; row.appendChild(back); row.appendChild(next); tool.insertBefore(row, submitBtn);
+    row.appendChild(submitBtn);
+    function picked(i) { return !!sets[i].querySelector("input:checked"); }
+    show = function (i, focus) {
+      cur = i;
+      sets.forEach(function (f, n) { f.hidden = n !== i; });
+      var last = i === sets.length - 1;
+      back.hidden = i === 0; next.hidden = last; submitBtn.hidden = !last;
+      ptxt.textContent = "Question " + (i + 1) + " of " + sets.length;
+      pfill.className = "w" + (i + (picked(i) ? 1 : 0));
+      if (focus) { var f = sets[i].querySelector("input:checked") || sets[i].querySelector("input"); if (f) { f.focus({ preventScroll: true }); } }
+    };
+    back.addEventListener("click", function () { if (cur > 0) { show(cur - 1, true); } });
+    next.addEventListener("click", function () { if (!picked(cur)) { sets[cur].querySelector("input").reportValidity(); return; } show(cur + 1, true); });
+    tool.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t && t.type === "radio" && e.detail > 0) { pfill.className = "w" + (cur + 1); if (cur < sets.length - 1) { setTimeout(function () { show(cur + 1, false); }, 220); } }
+    });
+    show(0, false);
+  }
+
   tool.addEventListener("submit", function (e) {
     e.preventDefault();
     if (!tool.reportValidity()) { return; }
@@ -40,6 +69,10 @@
     });
     out.appendChild(u);
     var go = el("a", "Get a quote for " + city.name, "btn"); go.href = "#quote"; out.appendChild(go);
+    var again = el("button", "Change my answers", "btn plain"); again.type = "button";
+    again.addEventListener("click", function () { out.hidden = true; tool.hidden = false; show(0, true); });
+    out.appendChild(document.createTextNode(" ")); out.appendChild(again);
+    tool.hidden = true;
     out.hidden = false;
     out.focus();
   });
