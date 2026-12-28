@@ -21,7 +21,7 @@
 
   /* one question at a time */
   var show = function () {};
-  if (typeof tool.querySelectorAll === "function" && tool.querySelector('button[type="submit"]')) {
+  if (tool && typeof tool.querySelectorAll === "function" && tool.querySelector('button[type="submit"]')) {
     var sets = Array.prototype.slice.call(tool.querySelectorAll("fieldset")), cur = 0;
     var submitBtn = tool.querySelector('button[type="submit"]');
     var prog = el("div", "", "prog"), ptxt = el("p", "", "prog-txt"), pbar = el("div", "", "prog-bar"), pfill = el("i");
@@ -48,7 +48,7 @@
     show(0, false);
   }
 
-  tool.addEventListener("submit", function (e) {
+  if (tool) { tool.addEventListener("submit", function (e) {
     e.preventDefault();
     if (!tool.reportValidity()) { return; }
     var fd = new FormData(tool);
@@ -75,7 +75,7 @@
     tool.hidden = true;
     out.hidden = false;
     out.focus();
-  });
+  }); }
 
   function fail() {
     status.className = "status bad";
